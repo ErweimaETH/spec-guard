@@ -14,6 +14,10 @@ Spec 定义 (sdd-workflow-kit) → AI 编码 → 漂移检测与逆向同步 (sp
 npm install
 npm run build
 npm test
+## 在本项目下执行连接测试
+npm link
+## 进入目标项目根目录，生成 .specguard.yaml 并可选挂载 pre-commit 钩子
+spec-guard init --hook
 ```
 
 ## 命令说明
