@@ -1,6 +1,6 @@
 import { loadConfig } from "../core/config.js";
 import { extractChangedDiffs, getDiffTargetLabel } from "../core/git.js";
-import { analyzeDrifts } from "../core/analyzer.js";
+import { analyzeDrifts, buildDriftContextPack, type ContextPack } from "../core/analyzer.js";
 import type { CheckReport, DriftSeverity } from "../types/index.js";
 
 const COLOR = {
@@ -47,6 +47,27 @@ export function renderCheckReport(report: CheckReport, verbose: boolean): string
   return lines.join("\n");
 }
 
+export function renderContextPack(pack: ContextPack, verbose: boolean): string {
+  const lines: string[] = [
+    `# spec-guard context pack (${pack.diffTarget})`,
+    `Scanned ${pack.scannedFiles} file(s), matched ${pack.matchedSpecs.length} spec(s).`,
+  ];
+  if (verbose && pack.unmappedFiles.length > 0) {
+    lines.push(`Unmapped files: ${pack.unmappedFiles.join(", ")}`);
+  }
+  lines.push("", "## Grading Criteria", pack.criteria);
+  for (const pair of pack.pairs) {
+    lines.push("", `## Spec: ${pair.specPath}${pair.exists ? "" : " (MISSING)"}`);
+    if (pair.exists) {
+      lines.push("```markdown", pair.specContent.trimEnd(), "```");
+    }
+    for (const d of pair.diffs) {
+      lines.push("", `### Diff: ${d.path} (+${d.additions}, -${d.deletions})`, "```diff", d.diff.trimEnd(), "```");
+    }
+  }
+  return lines.join("\n");
+}
+
 export interface CheckOptions {
   cwd?: string;
   staged?: boolean;
@@ -54,6 +75,7 @@ export interface CheckOptions {
   json?: boolean;
   strict?: boolean;
   verbose?: boolean;
+  contextOnly?: boolean;
   config?: string;
 }
 
@@ -70,6 +92,19 @@ export async function runCheck(options: CheckOptions = {}): Promise<number> {
     });
 
     if (diffs.length === 0) {
+      if (options.contextOnly) {
+        const emptyPack: ContextPack = {
+          timestamp: new Date().toISOString(),
+          diffTarget,
+          scannedFiles: 0,
+          matchedSpecs: [],
+          unmappedFiles: [],
+          criteria: "",
+          pairs: [],
+        };
+        console.log(options.json ? JSON.stringify(emptyPack, null, 2) : `No changed files to pack (${diffTarget}).`);
+        return 0;
+      }
       const emptyReport: CheckReport = {
         timestamp: new Date().toISOString(),
         diffTarget,
@@ -84,6 +119,12 @@ export async function runCheck(options: CheckOptions = {}): Promise<number> {
       } else {
         console.log(`No changed files to check (${diffTarget}).`);
       }
+      return 0;
+    }
+
+    if (options.contextOnly) {
+      const pack = await buildDriftContextPack({ cwd, config, diffs, diffTarget });
+      console.log(options.json ? JSON.stringify(pack, null, 2) : renderContextPack(pack, Boolean(options.verbose)));
       return 0;
     }
 

@@ -9,8 +9,62 @@ import type {
   SpecGuardConfig,
 } from "../types/index.js";
 import { callLlmJson } from "../llm/client.js";
-import { buildDriftMessages } from "../llm/prompts.js";
+import { DRIFT_SYSTEM_PROMPT, buildDriftMessages } from "../llm/prompts.js";
 import { mapFilesToSpecs } from "./mapper.js";
+
+export interface SpecDiffPair {
+  specPath: string;
+  exists: boolean;
+  specContent: string;
+  codeFiles: string[];
+  diffs: ChangedFileDiff[];
+}
+
+export interface ContextPack {
+  timestamp: string;
+  diffTarget: string;
+  scannedFiles: number;
+  matchedSpecs: string[];
+  unmappedFiles: string[];
+  criteria: string;
+  pairs: SpecDiffPair[];
+}
+
+export async function buildDriftContextPack(params: {
+  cwd: string;
+  config: SpecGuardConfig;
+  diffs: ChangedFileDiff[];
+  diffTarget: string;
+}): Promise<ContextPack> {
+  const { cwd, config, diffs, diffTarget } = params;
+  const { bySpec, unmapped } = await mapFilesToSpecs(
+    diffs.map((d) => d.path),
+    config.mappings,
+    cwd,
+  );
+  const diffByPath = new Map<string, ChangedFileDiff>(diffs.map((d) => [d.path, d]));
+  const pairs: SpecDiffPair[] = [];
+
+  for (const [specPath, codeFiles] of bySpec.entries()) {
+    const absSpec = path.resolve(cwd, specPath);
+    const exists = existsSync(absSpec);
+    const specContent = exists ? await readFile(absSpec, "utf-8") : "";
+    const relevantDiffs = codeFiles
+      .map((f) => diffByPath.get(f))
+      .filter((d): d is ChangedFileDiff => Boolean(d));
+    pairs.push({ specPath, exists, specContent, codeFiles, diffs: relevantDiffs });
+  }
+
+  return {
+    timestamp: new Date().toISOString(),
+    diffTarget,
+    scannedFiles: diffs.length,
+    matchedSpecs: Array.from(bySpec.keys()),
+    unmappedFiles: unmapped,
+    criteria: DRIFT_SYSTEM_PROMPT,
+    pairs,
+  };
+}
 
 interface RawDriftResponse {
   drifts?: Array<{

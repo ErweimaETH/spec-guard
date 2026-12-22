@@ -26,7 +26,7 @@
 | 命令 | 说明 | 关键参数 | 退出码 |
 | :--- | :--- | :--- | :--- |
 | `spec-guard init` | 在项目根目录生成默认 `.specguard.yaml` | `--hook` 自动写入 `.git/hooks/pre-commit`；`--force` 覆盖已有配置 | `0` 成功 / `2` 异常 |
-| `spec-guard check` | 扫描代码变更并输出漂移报告 | `--staged`（默认）、`--base <ref>`、`--json`、`--strict`（将 MINOR 也视为阻断） | `0` 无阻断漂移 / `1` 存在阻断漂移 / `2` 配置或调用错误 |
+| `spec-guard check` | 扫描代码变更并输出漂移报告 | `--staged`（默认）、`--base <ref>`、`--json`、`--strict`（将 MINOR 也视为阻断）、`--context-only`（纯本地输出 Spec + Diff + 判定准则上下文包，不调 LLM） | `0` 无阻断漂移 / `1` 存在阻断漂移 / `2` 配置或调用错误 |
 | `spec-guard sync` | 生成 Spec 补丁并交互式应用 | `--staged` / `--base <ref>` / `--yes`（跳过确认直接应用） | `0` 完成 / `2` 异常 |
 
 ### 映射优先级规则

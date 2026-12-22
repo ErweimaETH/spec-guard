@@ -27,6 +27,7 @@ program
   .option("--base <ref>", "Compare <ref>..HEAD instead of staged changes")
   .option("--json", "Output machine-readable JSON CheckReport")
   .option("--strict", "Treat MINOR drift as blocking")
+  .option("--context-only", "Output mapped Spec + diff + grading criteria without calling LLM")
   .option("-v, --verbose", "Show unmapped files")
   .option("-c, --config <path>", "Path to .specguard.yaml")
   .action(
@@ -35,6 +36,7 @@ program
       base?: string;
       json?: boolean;
       strict?: boolean;
+      contextOnly?: boolean;
       verbose?: boolean;
       config?: string;
     }) => {

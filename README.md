@@ -21,7 +21,7 @@ npm test
 | 命令 | 说明 | 关键参数 | 退出码 |
 | :--- | :--- | :--- | :--- |
 | `spec-guard init` | 生成 `.specguard.yaml` | `--hook` 安装 `.git/hooks/pre-commit`；`--force` 覆盖已有配置 | `0` 成功 / `2` 异常 |
-| `spec-guard check` | 扫描代码变更与 Spec 漂移 | `--staged`（默认）、`--base <ref>`、`--json`、`--strict`、`--verbose` | `0` 无阻断 / `1` 阻断 / `2` 异常 |
+| `spec-guard check` | 扫描代码变更与 Spec 漂移 | `--staged`（默认）、`--base <ref>`、`--json`、`--strict`、`--context-only`（纯本地打包上下文，不调 LLM）、`--verbose` | `0` 无阻断 / `1` 阻断 / `2` 异常 |
 | `spec-guard sync` | 生成最小 Search/Replace 补丁并确认写回 | `--staged`、`--base <ref>`、`--yes` | `0` 完成 / `2` 异常 |
 
 ## 配置示例（`.specguard.yaml`）
