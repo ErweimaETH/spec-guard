@@ -1,0 +1,18 @@
+version: "1"
+llm:
+  provider: openai-compatible
+  model: gpt-4o-mini
+  apiKeyEnv: SPEC_GUARD_API_KEY
+mappings:
+  - code: "src/**/*.ts"
+    spec: "specs/spec-guard-mvp.md"
+ignore:
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/dist-tests/**"
+  - "**/*.lock"
+  - "**/package-lock.json"
+  - "tests/**"
+  - "**/*.test.ts"
+  - "**/*.spec.ts"
+failOn: BREAKING

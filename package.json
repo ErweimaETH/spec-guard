@@ -1,0 +1,33 @@
+{
+  "name": "spec-guard",
+  "version": "0.1.0",
+  "description": "Spec drift detection and reverse-sync CLI for Spec-Driven Development (SDD).",
+  "type": "module",
+  "bin": {
+    "spec-guard": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist-tests/tests/*.test.js",
+    "test:only": "tsc -p tsconfig.test.json && node --test dist-tests/tests/*.test.js",
+    "dev": "tsc -p tsconfig.json --watch",
+    "check:self": "node dist/index.js check --staged"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "picomatch": "^4.0.2",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/picomatch": "^4.0.0",
+    "typescript": "^5.7.2"
+  }
+}
